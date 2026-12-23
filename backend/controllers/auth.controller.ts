@@ -29,13 +29,7 @@ export const register = async (req: Request, res: Response, next: NextFunction):
       return;
     }
 
-    const user = await User.create({
-      name,
-      email,
-      password,
-      // Admin sign-up works only when ALLOW_ADMIN_SIGNUP=true
-      role: process.env.ALLOW_ADMIN_SIGNUP === "true" ? role : "user",
-    });
+    const user = await User.create({ name, email, password, role });
     const token = generateToken(user);
     res.status(201).json({ user, token });
   } catch (err) {
