@@ -13,12 +13,19 @@ dotenv.config();
 const app: Application = express();
 const PORT: number = parseInt(process.env.PORT || "5000");
 
-// Connect to MongoDB
-connectDB();
-
 // Middleware
 app.use(cors());
 app.use(express.json());
+
+// Make sure MongoDB is connected before handling a request
+app.use(async (_req: Request, res: Response, next: NextFunction) => {
+  try {
+    await connectDB();
+    next();
+  } catch {
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
 
 // Routes
 app.use("/api/auth", authRoutes);
@@ -28,5 +35,10 @@ app.use("/api/admin", adminRoutes);
 // Global error handler
 app.use(errorHandler);
 
-// Start server
-app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+// Start a local server (Vercel uses the exported app instead)
+if (!process.env.VERCEL) {
+  connectDB().catch(() => {});
+  app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));
+}
+
+export default app;
